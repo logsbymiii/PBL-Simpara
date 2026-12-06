@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 class BarangController
 {
-    // Foto unggahan admin: maksimal 300 KB, hanya JPEG/PNG/WebP (frontend sudah mengecilkan dulu)
-    private const FOTO_MAKS = 300 * 1024;
+    // Foto unggahan admin: maksimal 2 MB, hanya JPEG/PNG/WebP, lebar dan tinggi masing-masing
+    // 400-4000 px. Frontend mengecek aturan yang sama dan mengecilkan foto dulu sebelum dikirim.
+    private const FOTO_MAKS = 2 * 1024 * 1024;
+    private const FOTO_PX_MIN = 400;
+    private const FOTO_PX_MAKS = 4000;
     private const FOTO_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
     // Kolom yang dikirim ke front-end. stok_tersedia & status sudah dihitung oleh view.
@@ -172,7 +175,7 @@ class BarangController
 
         // Tolak lebih awal kalau ukuran yang dikirim browser sudah melebihi batas
         if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > self::FOTO_MAKS) {
-            json_error('Ukuran foto maksimal 300 KB', 413);
+            json_error('Ukuran foto maksimal 2 MB', 413);
         }
         // Baca paling banyak batas + 1 byte, supaya ketahuan kalau ternyata lebih besar
         $isi = file_get_contents('php://input', false, null, 0, self::FOTO_MAKS + 1);
@@ -180,7 +183,7 @@ class BarangController
             json_error('File foto kosong', 422);
         }
         if (strlen($isi) > self::FOTO_MAKS) {
-            json_error('Ukuran foto maksimal 300 KB', 413);
+            json_error('Ukuran foto maksimal 2 MB', 413);
         }
 
         // Jenis file dicek dari ISI file (header gambar), bukan dari nama file atau Content-Type
@@ -188,6 +191,15 @@ class BarangController
         $mime = is_array($info) ? (string)($info['mime'] ?? '') : '';
         if (!in_array($mime, self::FOTO_MIME, true)) {
             json_error('File harus berupa gambar JPEG, PNG, atau WebP', 415);
+        }
+
+        // Resolusi: lebar dan tinggi masing-masing harus 400-4000 px
+        [$lebar, $tinggi] = [(int)$info[0], (int)$info[1]];
+        if ($lebar < self::FOTO_PX_MIN || $tinggi < self::FOTO_PX_MIN) {
+            json_error("Resolusi foto minimal 400×400 px (foto ini {$lebar}×{$tinggi} px)", 422);
+        }
+        if ($lebar > self::FOTO_PX_MAKS || $tinggi > self::FOTO_PX_MAKS) {
+            json_error("Resolusi foto maksimal 4000×4000 px (foto ini {$lebar}×{$tinggi} px)", 422);
         }
 
         $stmt = db()->prepare('SELECT nama_barang, foto_barang FROM barang WHERE id_barang = :id');

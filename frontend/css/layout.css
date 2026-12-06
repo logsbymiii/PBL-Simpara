@@ -5,7 +5,7 @@
 
 .sidebar {
     width: var(--sidebar-w);
-    background: var(--blue);
+    background: var(--sidebar-bg);
     color: #fff;
     display: flex;
     flex-direction: column;

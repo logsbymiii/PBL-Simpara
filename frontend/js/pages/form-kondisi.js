@@ -35,9 +35,17 @@ async function mulai() {
     <tr>
       <td>${esc(b.nama_barang)}</td>
       <td>${b.jumlah}</td>
-      <td><select data-i="${i}" class="kondisi-pilih">${KONDISI.map(k => `<option>${k}</option>`).join('')}</select></td>
+      <td><select data-i="${i}" class="kondisi-pilih baik">${KONDISI.map(k => `<option>${k}</option>`).join('')}</select></td>
       <td><input type="text" data-i="${i}" class="catatan-isi" maxlength="255" placeholder="Catatan (opsional)"></td>
     </tr>`).join('');
+
+    // Warna pilihan kondisi mengikuti nilainya: Baik hijau, Rusak oranye, Hilang merah
+    form.addEventListener('change', e => {
+        const s = e.target;
+        if (!s.classList.contains('kondisi-pilih')) return;
+        s.classList.remove('baik', 'rusak', 'hilang');
+        s.classList.add(s.value.toLowerCase());
+    });
 
     form.addEventListener('submit', async e => {
         e.preventDefault();

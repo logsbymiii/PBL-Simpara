@@ -210,15 +210,18 @@ td {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
-/* Kotak gambar rasio tetap 4:3 (foto, ikon, maupun skeleton), jadi layout tidak melompat saat foto dimuat */
+/* Kotak gambar persegi 1:1 (foto, ikon, maupun skeleton), jadi tinggi semua kartu seragam dan
+   layout tidak melompat saat foto dimuat. Foto mengisi penuh kotak (cover); foto utuh ada di modal. */
 .grid-katalog .item .img {
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     font-size: 40px;
+    overflow: hidden;
 }
 .grid-katalog .item .img.ada-foto {
+    display: block;
     width: 100%;
-    padding: 6px;
+    padding: 0;
     background: #fff;
     border: 1px solid #e5e5f5;
     cursor: pointer;
@@ -228,7 +231,7 @@ td {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
 }
 
 .paginasi {
@@ -614,14 +617,14 @@ td {
 }
 
 /* Thumbnail foto barang (thumbBarang di dummy.js): tabel Data Barang admin, Detail Peminjaman,
-   picker form pengajuan. Rasio tetap 4:3 supaya tinggi baris konsisten; foto utuh (contain). */
+   picker form pengajuan. Persegi 1:1 seperti kartu katalog, foto mengisi kotak (cover). */
 .thumb-barang {
     display: inline-grid;
     place-items: center;
     width: 44px;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     box-sizing: border-box;
-    padding: 2px;
+    padding: 0;
     background: #fff;
     border: 1px solid #e5e5f5;
     border-radius: 6px;
@@ -634,7 +637,7 @@ td {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
 }
 .thumb-barang .bi { color: var(--blue); }
 
@@ -745,6 +748,30 @@ tr.alert td {
 
 .kondisi-table .catatan-isi {
     font-weight: 500;
+}
+
+/* Pilihan kondisi pengembalian: warna mengikuti nilai (kelas diatur form-kondisi.js) */
+.kondisi-table select.kondisi-pilih {
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+.kondisi-table select.kondisi-pilih.baik {
+    background: var(--success);   /* hijau tema, sama dengan tombol Simpan Pengembalian */
+    color: var(--white);
+}
+.kondisi-table select.kondisi-pilih.rusak {
+    background: var(--status-menunggu);
+    border-color: #f0a040;
+    color: #8a4b00;
+}
+.kondisi-table select.kondisi-pilih.hilang {
+    background: var(--status-ditolak);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.kondisi-table select.kondisi-pilih option {
+    background: var(--white);
+    color: var(--text);
 }
 
 .kondisi-table td {
