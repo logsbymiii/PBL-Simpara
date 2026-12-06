@@ -9,13 +9,17 @@ let semua = [];
 const tgl = s => formatTanggal(String(s).replace(' ', 'T'));
 
 // Setiap tahap diproses di halamannya: Verifikasi (setujui/tolak + alasan),
-// Pengembalian (serahkan barang), Form Kondisi (terima kembali)
+// Pengembalian (serahkan barang), Form Kondisi (terima kembali). Tombol Detail selalu ada.
 function tombolAksi(p) {
+    return `<a href="detail-pengajuan.html?id=${p.id_pengajuan}" class="btn btn-gray btn-sm">Detail</a>${tombolTahap(p)}`;
+}
+
+function tombolTahap(p) {
     const s = p.status_tampil;
     if (s === 'Menunggu Verifikasi') return `<a href="verifikasi.html?id=${p.id_pengajuan}" class="btn btn-green btn-sm">Verifikasi</a>`;
     if (s === 'Disetujui') return `<a href="pengembalian.html" class="btn btn-yellow btn-sm">Serahkan</a>`;
     if (s === 'Dipinjam' || s === 'Terlambat') return `<a href="form-kondisi.html?id=${p.id_pengajuan}" class="btn btn-yellow btn-sm">Terima Kembali</a>`;
-    return '-';
+    return '';
 }
 
 function tampilkan() {
