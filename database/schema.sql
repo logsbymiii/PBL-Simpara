@@ -94,10 +94,18 @@ CREATE TABLE pengajuan (
                      )),
     alasan_penolakan VARCHAR(255),
     pin_hash         VARCHAR(255) NOT NULL,             -- hash PIN pembatalan (password_hash), bukan PIN asli
+    -- Lokasi penggunaan barang. NULL hanya untuk data lama; aplikasi mewajibkannya untuk pengajuan baru.
+    nama_lokasi      VARCHAR(255),
+    latitude         NUMERIC(9,6),
+    longitude        NUMERIC(9,6),
     CONSTRAINT chk_rentang_pengajuan
         CHECK (tgl_kembali >= tgl_pinjam),
     CONSTRAINT chk_alasan_penolakan
-        CHECK (status <> 'Ditolak' OR alasan_penolakan IS NOT NULL)
+        CHECK (status <> 'Ditolak' OR alasan_penolakan IS NOT NULL),
+    CONSTRAINT chk_latitude
+        CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+    CONSTRAINT chk_longitude
+        CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)
 );
 
 CREATE INDEX idx_pengajuan_oki
@@ -290,6 +298,25 @@ SELECT 'Agenda HMTI'::TEXT,
        a.tgl_selesai + TIME '23:59:59',
        'Agenda'::TEXT
   FROM agenda_hmti a;
+
+-- View data peta admin: satu baris per pengajuan Disetujui/Dipinjam, dengan daftar nama barangnya.
+-- Pengajuan lama tanpa lokasi tetap muncul dengan latitude/longitude NULL.
+CREATE OR REPLACE VIEW v_peta_peminjaman AS
+SELECT p.id_pengajuan,
+       p.nama_peminjam,
+       p.nama_kegiatan,
+       p.tgl_pinjam,
+       p.tgl_kembali,
+       p.status,
+       p.nama_lokasi,
+       p.latitude,
+       p.longitude,
+       STRING_AGG(b.nama_barang, ', ' ORDER BY b.nama_barang) AS barang
+  FROM pengajuan p
+  JOIN detail_pengajuan d ON d.id_pengajuan = p.id_pengajuan
+  JOIN barang b           ON b.id_barang    = d.id_barang
+ WHERE p.status IN ('Disetujui', 'Dipinjam')
+ GROUP BY p.id_pengajuan;
 
 -- Prosedur persetujuan: memeriksa stok semua barang sebelum menyetujui.
 CREATE OR REPLACE PROCEDURE sp_setujui_pengajuan(

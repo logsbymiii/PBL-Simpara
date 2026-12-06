@@ -63,6 +63,9 @@ $router->post('/api/pengajuan',     [PengajuanController::class, 'store']);
 $router->get('/api/pengajuan',      [PengajuanController::class, 'index']);
 $router->get('/api/pengajuan/{id}', [PengajuanController::class, 'show']);
 
+// Peta peminjaman (admin): lokasi pengajuan Disetujui/Dipinjam
+$router->get('/api/peta-peminjaman', [PengajuanController::class, 'peta']);
+
 // Verifikasi pengajuan
 $router->post('/api/pengajuan/{id}/setujui', [PengajuanController::class, 'setujui']);
 $router->post('/api/pengajuan/{id}/tolak',   [PengajuanController::class, 'tolak']);

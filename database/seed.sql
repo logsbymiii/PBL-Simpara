@@ -65,7 +65,8 @@ SELECT v.nama,
 INSERT INTO pengajuan (
     id_pengajuan, id_oki, nama_peminjam, nim_peminjam, no_hp_peminjam,
     nama_kegiatan, keperluan, tgl_pinjam, tgl_kembali,
-    status, tgl_diajukan, alasan_penolakan, pin_hash
+    status, tgl_diajukan, alasan_penolakan, pin_hash,
+    nama_lokasi, latitude, longitude
 )
 OVERRIDING SYSTEM VALUE
 SELECT v.id,
@@ -81,23 +82,27 @@ SELECT v.id,
        t.hari_ini + v.hari_pengajuan + TIME '10:00',
        v.alasan_penolakan,
        -- PIN pembatalan contoh. GANTI_PIN_CONTOH dengan PIN 4-6 angka sebelum dijalankan.
-       crypt('GANTI_PIN_CONTOH', gen_salt('bf', 10))
+       crypt('GANTI_PIN_CONTOH', gen_salt('bf', 10)),
+       v.nama_lokasi,
+       v.latitude,
+       v.longitude
   FROM (SELECT now_wib()::DATE AS hari_ini) t
  CROSS JOIN (VALUES
-    (1, 'UKM Seni Theateristic', 'Aqillah Zakky Ramadhana', '2310001', '081200000001', 'Dokumentasi latihan teater', 'Merekam latihan', -14, TIME '09:00', -12, TIME '17:00', 'Dikembalikan', -17, NULL),
-    (2, 'UKM PP', 'Samudra Adhikara', '2310002', '081200000002', 'Presentasi proker UKM PP', 'Rapat pleno', -10, TIME '08:00', -9, TIME '17:00', 'Dikembalikan', -13, NULL),
-    (3, 'UKM BKM', 'Luna Apriana', '2310003', '081200000003', 'Koordinasi panitia bakti sosial', 'Gladi bersih', -8, TIME '14:00', -7, TIME '22:00', 'Dikembalikan', -11, NULL),
-    (4, 'UKM BKM', 'Nadia Putri', '2310009', '081200000009', 'Acara gathering', 'Gathering anggota', -5, TIME '08:00', -4, TIME '17:00', 'Ditolak', -8, 'Barang sudah dipesan pihak lain'),
-    (5, 'UKM PP', 'Dimas Pratama', '2310006', '081200000006', 'Workshop karya tulis', 'Workshop internal', -3, TIME '09:00', -2, TIME '17:00', 'Dibatalkan', -6, NULL),
-    (6, 'UKM PP', 'Citra Ayu', '2310004', '081200000004', 'Rapat kerja UKM PP', 'Presentasi proker', 1, TIME '08:00', 2, TIME '17:00', 'Disetujui', -2, NULL),
-    (7, 'UKM Seni Theateristic', 'Aqillah Zakky Ramadhana', '2310001', '081200000001', 'Latihan pentas teater', 'Latihan vokal', -1, TIME '13:00', 1, TIME '17:00', 'Dipinjam', -3, NULL),
-    (8, 'UKM PP', 'Citra Ayu', '2310004', '081200000004', 'Seminar penalaran', 'Seminar tamu', -4, TIME '08:00', -1, TIME '20:00', 'Dipinjam', -6, NULL),
-    (9, 'UKM BKM', 'Nadia Putri', '2310009', '081200000009', 'Persiapan bakti sosial', 'Rapat panitia', 3, TIME '09:00', 4, TIME '21:00', 'Menunggu', 0, NULL),
-    (10, 'UKM Seni Theateristic', 'Dimas Pratama', '2310006', '081200000006', 'Dokumentasi pentas', 'Dokumentasi acara', 5, TIME '08:00', 5, TIME '17:00', 'Menunggu', 0, NULL)
+    (1, 'UKM Seni Theateristic', 'Aqillah Zakky Ramadhana', '2310001', '081200000001', 'Dokumentasi latihan teater', 'Merekam latihan', -14, TIME '09:00', -12, TIME '17:00', 'Dikembalikan', -17, NULL, 'Gedung Kesenian Gajayana, Malang', -7.977900, 112.631300),
+    (2, 'UKM PP', 'Samudra Adhikara', '2310002', '081200000002', 'Presentasi proker UKM PP', 'Rapat pleno', -10, TIME '08:00', -9, TIME '17:00', 'Dikembalikan', -13, NULL, 'Gedung AH Polinema, Malang', -7.946900, 112.615400),
+    (3, 'UKM BKM', 'Luna Apriana', '2310003', '081200000003', 'Koordinasi panitia bakti sosial', 'Gladi bersih', -8, TIME '14:00', -7, TIME '22:00', 'Dikembalikan', -11, NULL, 'Balai Desa Tunggulwulung, Malang', -7.929500, 112.618900),
+    (4, 'UKM BKM', 'Nadia Putri', '2310009', '081200000009', 'Acara gathering', 'Gathering anggota', -5, TIME '08:00', -4, TIME '17:00', 'Ditolak', -8, 'Barang sudah dipesan pihak lain', 'Taman Rekreasi Kota Malang', -7.976600, 112.626500),
+    (5, 'UKM PP', 'Dimas Pratama', '2310006', '081200000006', 'Workshop karya tulis', 'Workshop internal', -3, TIME '09:00', -2, TIME '17:00', 'Dibatalkan', -6, NULL, 'Perpustakaan Polinema, Malang', -7.946200, 112.616100),
+    (6, 'UKM PP', 'Citra Ayu', '2310004', '081200000004', 'Rapat kerja UKM PP', 'Presentasi proker', 1, TIME '08:00', 2, TIME '17:00', 'Disetujui', -2, NULL, 'Aula Pertamina Polinema, Malang', -7.947300, 112.614800),
+    (7, 'UKM Seni Theateristic', 'Aqillah Zakky Ramadhana', '2310001', '081200000001', 'Latihan pentas teater', 'Latihan vokal', -1, TIME '13:00', 1, TIME '17:00', 'Dipinjam', -3, NULL, 'Alun-alun Kota Malang', -7.982600, 112.630800),
+    (8, 'UKM PP', 'Citra Ayu', '2310004', '081200000004', 'Seminar penalaran', 'Seminar tamu', -4, TIME '08:00', -1, TIME '20:00', 'Dipinjam', -6, NULL, 'Gedung Graha Polinema, Malang', -7.945800, 112.616700),
+    (9, 'UKM BKM', 'Nadia Putri', '2310009', '081200000009', 'Persiapan bakti sosial', 'Rapat panitia', 3, TIME '09:00', 4, TIME '21:00', 'Menunggu', 0, NULL, 'Balai Kota Malang', -7.976900, 112.634000),
+    (10, 'UKM Seni Theateristic', 'Dimas Pratama', '2310006', '081200000006', 'Dokumentasi pentas', 'Dokumentasi acara', 5, TIME '08:00', 5, TIME '17:00', 'Menunggu', 0, NULL, 'Alun-alun Kota Batu', -7.871300, 112.526900)
   ) AS v(
     id, nama_oki, nama_peminjam, nim, no_hp, nama_kegiatan, keperluan,
     hari_pinjam, jam_pinjam, hari_kembali, jam_kembali, status,
-    hari_pengajuan, alasan_penolakan
+    hari_pengajuan, alasan_penolakan,
+    nama_lokasi, latitude, longitude   -- lokasi contoh di sekitar Malang (koordinat perkiraan)
   )
   JOIN oki o ON o.nama_oki = v.nama_oki;
 

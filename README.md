@@ -82,6 +82,11 @@ Peran admin hanya satu (revisi dosen: `super_admin` dihapus). Migrasi `2026-12-0
 menghapus kolom `admin.role`. Jalankan **setelah** backend versi baru ter-deploy: backend lama masih membaca
 kolom itu saat login admin.
 
+Lokasi penggunaan barang (revisi dosen): migrasi `2026-12-06_lokasi_pengajuan.sql` menambah kolom
+`pengajuan.nama_lokasi`, `latitude`, `longitude` (data lama NULL), membuat ulang `v_pengajuan_status` dan
+`v_kalender` (supaya kolom baru ikut), dan membuat view `v_peta_peminjaman`. Jalankan **sebelum** backend versi
+baru ter-deploy: backend baru menyimpan kolom itu saat pengajuan dibuat.
+
 ## Fitur dan endpoint penting
 
 **Foto barang (Cloudflare R2 lewat proxy backend).** Foto barang, baik bawaan maupun unggahan admin, disimpan di
@@ -116,6 +121,8 @@ dan versi URL foto dibentuk dari `foto_barang` + `foto_upload`. Katalog (peminja
 | `POST /api/barang/{id}/foto` | admin | body = isi file gambar; jenis dicek dari isi file (JPG/PNG/WebP), maks. 2 MB, resolusi 400×400–4000×4000 px; ke R2, cadangan BYTEA |
 | `DELETE /api/barang/{id}/foto` | admin | hapus foto unggahan (R2 atau BYTEA), kembali ke foto bawaan |
 | `GET /api/barang/{id}/peminjaman` | login | peminjaman aktif/mendatang barang itu (status Disetujui/Dipinjam): nama OKI, tanggal, jumlah, status. Tanpa nama peminjam, NIM, no HP, atau PIN |
+| `POST /api/pengajuan` | peminjam | body wajib berisi `nama_lokasi` (maks. 255 karakter), `latitude` (-90..90), `longitude` (-180..180) |
+| `GET /api/peta-peminjaman` | admin | data peta dari `v_peta_peminjaman`: pengajuan Disetujui/Dipinjam, lokasi, dan daftar nama barang |
 
 **Batas percobaan (dihitung per session).**
 - Login: maksimal 5 gagal dalam 10 menit.
