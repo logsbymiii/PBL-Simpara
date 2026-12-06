@@ -14,6 +14,7 @@ class PengajuanController
     // Body JSON: { "nama_peminjam": "Luna", "nim_peminjam": "2310003", "no_hp_peminjam": "0812...",
     //              "nama_kegiatan": "Gladi bersih", "keperluan": "...",
     //              "tanggal_pinjam": "2026-11-20 08:00", "tanggal_kembali": "2026-11-21 17:00",
+    //              "nama_lokasi": "Gedung AH Polinema", "latitude": -7.9469, "longitude": 112.6154,
     //              "barang": [ { "id_barang": 1, "jumlah": 1 }, ... ] }
     public static function store(array $params = []): void
     {
@@ -44,9 +45,11 @@ class PengajuanController
             // 1. Simpan header pengajuan (status 'Menunggu' dan jam diajukan diisi otomatis oleh database)
             $stmt = $pdo->prepare(
                 'INSERT INTO pengajuan (id_oki, nama_peminjam, nim_peminjam, no_hp_peminjam,
-                                        nama_kegiatan, keperluan, tgl_pinjam, tgl_kembali, pin_hash)
+                                        nama_kegiatan, keperluan, tgl_pinjam, tgl_kembali, pin_hash,
+                                        nama_lokasi, latitude, longitude)
                  VALUES (:oki, :nama, :nim, :hp, :kegiatan, :keperluan,
-                         CAST(:mulai AS TIMESTAMP), CAST(:selesai AS TIMESTAMP), :pin_hash)
+                         CAST(:mulai AS TIMESTAMP), CAST(:selesai AS TIMESTAMP), :pin_hash,
+                         :lokasi, CAST(:lat AS NUMERIC), CAST(:lng AS NUMERIC))
                  RETURNING id_pengajuan'
             );
             $stmt->execute([
@@ -60,6 +63,9 @@ class PengajuanController
                 'selesai'   => $data['tanggal_kembali'],
                 // PIN di-hash, TIDAK PERNAH disimpan apa adanya
                 'pin_hash'  => password_hash($data['pin'], PASSWORD_DEFAULT),
+                'lokasi'    => $data['nama_lokasi'],
+                'lat'       => (string)$data['latitude'],
+                'lng'       => (string)$data['longitude'],
             ]);
             $id = (int)$stmt->fetchColumn();
 
@@ -136,7 +142,8 @@ class PengajuanController
                        STRING_AGG(b.nama_barang, \', \' ORDER BY b.nama_barang) AS barang,
                        v.tgl_pinjam AS tanggal_pinjam, v.tgl_kembali AS tanggal_kembali,
                        v.tgl_diajukan AS tanggal_diajukan,
-                       v.status, v.status_tampil, v.jam_menunggu, v.peringatan_5_jam
+                       v.status, v.status_tampil, v.jam_menunggu, v.peringatan_5_jam,
+                       v.nama_lokasi, v.latitude, v.longitude
                 FROM v_pengajuan_status v
                 JOIN oki o              ON o.id_oki       = v.id_oki
                 JOIN detail_pengajuan d ON d.id_pengajuan = v.id_pengajuan
@@ -144,12 +151,13 @@ class PengajuanController
              . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
              . ' GROUP BY v.id_pengajuan, v.id_oki, o.nama_oki, v.nim_peminjam, v.nama_peminjam,
                           v.no_hp_peminjam, v.nama_kegiatan, v.tgl_pinjam, v.tgl_kembali,
-                          v.tgl_diajukan, v.status, v.status_tampil, v.jam_menunggu, v.peringatan_5_jam
+                          v.tgl_diajukan, v.status, v.status_tampil, v.jam_menunggu, v.peringatan_5_jam,
+                          v.nama_lokasi, v.latitude, v.longitude
                  ORDER BY ' . $urutan;
 
         $stmt = db()->prepare($sql);
         $stmt->execute($bind);
-        json_success($stmt->fetchAll());
+        json_success(array_map([self::class, 'koordinatAngka'], $stmt->fetchAll()));
     }
 
     // GET /api/pengajuan/{id}
@@ -343,6 +351,7 @@ class PengajuanController
                     v.status, v.status_tampil, v.jam_menunggu, v.peringatan_5_jam,
                     ver.waktu AS tanggal_verifikasi, ver.nama_admin AS diverifikasi_oleh,
                     v.alasan_penolakan,
+                    v.nama_lokasi, v.latitude, v.longitude,
                     srh.waktu AS tanggal_serah_terima, srh.nama_admin AS diserahkan_oleh,
                     kmb.tgl_kembali_aktual AS tanggal_kembali_aktual, adm_kmb.nama_admin AS diterima_oleh
              FROM v_pengajuan_status v
@@ -379,7 +388,53 @@ class PengajuanController
         $stmt->execute(['id' => $id]);
         $header['barang'] = $stmt->fetchAll();
 
-        return $header;
+        return self::koordinatAngka($header);
+    }
+
+    // GET /api/peta-peminjaman  (admin)
+    // Data peta: pengajuan Disetujui/Dipinjam beserta lokasi dan daftar barangnya (view v_peta_peminjaman).
+    // Pengajuan lama tanpa lokasi ikut dikirim dengan latitude/longitude null; frontend yang melewatinya.
+    public static function peta(array $params = []): void
+    {
+        requireAdmin();
+        $rows = db()->query(
+            'SELECT id_pengajuan, nama_peminjam, nama_kegiatan,
+                    tgl_pinjam AS tanggal_pinjam, tgl_kembali AS tanggal_kembali, status,
+                    nama_lokasi, latitude, longitude, barang
+             FROM v_peta_peminjaman
+             ORDER BY tgl_pinjam, id_pengajuan'
+        )->fetchAll();
+        json_success(array_map([self::class, 'koordinatAngka'], $rows));
+    }
+
+    // NUMERIC dari PostgreSQL datang sebagai string; kirim latitude/longitude sebagai angka (atau null)
+    private static function koordinatAngka(array $row): array
+    {
+        foreach (['latitude', 'longitude'] as $k) {
+            if (array_key_exists($k, $row)) {
+                $row[$k] = $row[$k] === null ? null : (float)$row[$k];
+            }
+        }
+        return $row;
+    }
+
+    // Satu koordinat dari body: angka (atau teks angka) di rentang [min, max], dibulatkan 6 desimal
+    // sesuai NUMERIC(9,6). Hasil: [nilai, pesan error]; salah satunya null.
+    private static function bacaKoordinat(mixed $nilai, string $label, float $min, float $max): array
+    {
+        if ($nilai === null || $nilai === '') {
+            return [null, "{$label} wajib diisi"];
+        }
+        $angka = (is_int($nilai) || is_float($nilai) || is_string($nilai))
+            ? filter_var(is_string($nilai) ? trim($nilai) : $nilai, FILTER_VALIDATE_FLOAT)
+            : false;
+        if ($angka === false || !is_finite($angka)) {
+            return [null, "{$label} harus berupa angka"];
+        }
+        if ($angka < $min || $angka > $max) {
+            return [null, "{$label} harus di antara {$min} dan {$max}"];
+        }
+        return [round($angka, 6), null];
     }
 
     // Validasi body pembuatan pengajuan
@@ -395,8 +450,24 @@ class PengajuanController
         $hp        = preg_replace('/[\s-]+/', '', trim((string)($body['no_hp_peminjam'] ?? ''))) ?? '';
         $kegiatan  = trim((string)($body['nama_kegiatan'] ?? ''));
         $pin       = (string)($body['pin'] ?? '');
+        $lokasi    = is_string($body['nama_lokasi'] ?? null) ? trim($body['nama_lokasi']) : '';
 
         $errors = [];
+
+        // Lokasi penggunaan barang: wajib (revisi dosen), koordinat dalam rentang yang sah
+        if ($lokasi === '') {
+            $errors['nama_lokasi'] = 'Lokasi penggunaan barang wajib diisi';
+        } elseif (mb_strlen($lokasi) > 255) {
+            $errors['nama_lokasi'] = 'Nama lokasi maksimal 255 karakter';
+        }
+        [$lat, $galatLat] = self::bacaKoordinat($body['latitude'] ?? null, 'Latitude', -90, 90);
+        [$lng, $galatLng] = self::bacaKoordinat($body['longitude'] ?? null, 'Longitude', -180, 180);
+        if ($galatLat !== null) {
+            $errors['latitude'] = $galatLat;
+        }
+        if ($galatLng !== null) {
+            $errors['longitude'] = $galatLng;
+        }
         if (!preg_match('/^\d{4,6}$/', $pin)) {
             $errors['pin'] = 'PIN harus 4 sampai 6 angka';
         }
@@ -478,6 +549,9 @@ class PengajuanController
             'keperluan'       => $keperluan,
             'barang'          => $barang,
             'pin'             => $pin,
+            'nama_lokasi'     => $lokasi,
+            'latitude'        => $lat,
+            'longitude'       => $lng,
         ];
     }
 }
