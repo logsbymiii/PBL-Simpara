@@ -1,8 +1,7 @@
 function renderTopbar(user) {
     const judul = document.title.split('|')[0].trim();
-    // Admin dibedakan lewat 'level' (admin / super_admin) yang dikirim server saat login
-    const peran = user.role !== 'admin' ? 'Peminjam'
-        : user.level === 'super_admin' ? 'Super Admin' : 'Admin';
+    // Hanya dua peran: Admin (HMTI) dan Peminjam (OKI)
+    const peran = user.role === 'admin' ? 'Admin' : 'Peminjam';
     const nama = esc(user.nama || peran);
 
     document.getElementById('topbar').innerHTML = `

@@ -14,10 +14,10 @@ INSERT INTO oki (nama_oki, email, password, status_akun) VALUES
 ('UKM Seni Theateristic', 'theateristic@polinema.ac.id', crypt('GANTI_PASSWORD_UKM_THEATERISTIC', gen_salt('bf', 10)), 'Aktif');
 
 -- 2. Admin
-insert into admin (username, password, nama_admin, jabatan, email, no_hp, role, status_akun) values
-('inventaris_hmti', crypt('GANTI_PASSWORD_INVENTARIS_HMTI', gen_salt('bf', 10)), 'Staf Inventaris', 'Staf Inventaris', null, null, 'admin', 'Aktif'),
-('ketua_hmti', crypt('GANTI_PASSWORD_KETUA_HMTI', gen_salt('bf', 10)), 'Daffa Azzi', 'Ketua HMTI', null, null, 'super_admin', 'Aktif'),
-('admin', crypt('GANTI_PASSWORD_ADMIN', gen_salt('bf', 10)), 'Administrator', 'Super Admin', null, null, 'super_admin', 'Aktif');
+insert into admin (username, password, nama_admin, jabatan, email, no_hp, status_akun) values
+('inventaris_hmti', crypt('GANTI_PASSWORD_INVENTARIS_HMTI', gen_salt('bf', 10)), 'Staf Inventaris', 'Staf Inventaris', null, null, 'Aktif'),
+('ketua_hmti', crypt('GANTI_PASSWORD_KETUA_HMTI', gen_salt('bf', 10)), 'Daffa Azzi', 'Ketua HMTI', null, null, 'Aktif'),
+('admin', crypt('GANTI_PASSWORD_ADMIN', gen_salt('bf', 10)), 'Administrator', 'Administrator', null, null, 'Aktif');
 
 -- 3. Kategori barang
 INSERT INTO kategori_barang (nama_kategori) VALUES

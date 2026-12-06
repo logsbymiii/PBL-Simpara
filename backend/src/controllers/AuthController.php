@@ -151,7 +151,7 @@ class AuthController
         }
 
         $stmt = db()->prepare(
-            'SELECT id_admin, username, password, nama_admin, jabatan, role, status_akun
+            'SELECT id_admin, username, password, nama_admin, jabatan, status_akun
              FROM admin
              WHERE username = :username'
         );
@@ -166,11 +166,10 @@ class AuthController
             json_error('Akun admin dinonaktifkan.', 403);
         }
 
-        // role tetap 'admin' supaya pengecekan lama jalan; 'level' membedakan admin / super_admin
+        // Hanya ada satu peran admin (super_admin sudah dihapus), jadi role sesi selalu 'admin'
         $user = [
             'id'       => (int)$row['id_admin'],
             'role'     => 'admin',
-            'level'    => $row['role'],
             'username' => $row['username'],
             'nama'     => $row['nama_admin'],
             'jabatan'  => $row['jabatan'],
