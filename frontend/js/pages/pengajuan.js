@@ -9,6 +9,13 @@ const errorBox = document.getElementById('errorForm');
 const form = document.getElementById('formAjuan');
 const inputPinjam = document.getElementById('tglPinjam');
 const inputKembali = document.getElementById('tglKembali');
+const inputLokasi = document.getElementById('namaLokasi');
+const infoKoordinat = document.getElementById('infoKoordinat');
+
+// Peta lokasi penggunaan: klik peta / geser pin untuk menentukan koordinat (wajib)
+const petaLokasi = petaPilihLokasi(document.getElementById('petaLokasi'), titik => {
+    infoKoordinat.textContent = `Titik dipilih: ${titik.lat}, ${titik.lng}. Geser pin kalau kurang tepat.`;
+});
 
 // Barang yang tersedia pada rentang waktu yang dipilih (diisi dari server)
 let tersedia = [];
@@ -219,6 +226,18 @@ form.addEventListener('submit', async e => {
         return;
     }
 
+    // Lokasi penggunaan barang: nama dan titik di peta wajib diisi
+    const namaLokasi = inputLokasi.value.trim();
+    const titik = petaLokasi.ambil();
+    if (!namaLokasi) {
+        tampilError('Nama lokasi penggunaan wajib diisi');
+        return;
+    }
+    if (!titik) {
+        tampilError('Tandai titik lokasi penggunaan di peta (klik peta untuk menaruh pin)');
+        return;
+    }
+
     const pin = document.getElementById('pin').value;
     if (!/^\d{4,6}$/.test(pin)) {
         tampilError('PIN harus 4 sampai 6 angka');
@@ -254,6 +273,9 @@ form.addEventListener('submit', async e => {
             tanggal_kembali: tglKembali,
             pin,
             barang,
+            nama_lokasi: namaLokasi,
+            latitude: titik.lat,
+            longitude: titik.lng,
         });
         toastNanti('Pengajuan berhasil dikirim!');
         location.href = 'riwayat.html';

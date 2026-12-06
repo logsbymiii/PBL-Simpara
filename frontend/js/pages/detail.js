@@ -123,6 +123,15 @@ function tampilkanDetail(p, kondisiBarang) {
     // Gambar besar di kiri: foto barang pertama yang punya foto (klik = modal foto penuh), kalau tidak ada -> ikon
     const utama = p.barang.find(it => fotoBarang(it));
 
+    // Lokasi penggunaan: pengajuan lama belum punya lokasi (null) -> tulisan saja, tanpa peta
+    const adaTitik = Number.isFinite(p.latitude) && Number.isFinite(p.longitude);
+    const lokasi = adaTitik || p.nama_lokasi
+        ? `<b>${esc(p.nama_lokasi || 'Titik di peta')}</b>
+           ${adaTitik ? `<div class="peta peta-kecil" id="petaDetail" aria-label="Peta lokasi penggunaan"></div>
+           <a class="link-peta" href="https://www.openstreetmap.org/?mlat=${p.latitude}&amp;mlon=${p.longitude}#map=17/${p.latitude}/${p.longitude}"
+              target="_blank" rel="noopener">Buka di OpenStreetMap <i class="bi bi-box-arrow-up-right"></i></a>` : ''}`
+        : '<b class="lokasi-kosong">Lokasi belum diisi</b>';
+
     box.innerHTML = `
     <div class="detail-card">
       ${utama
@@ -141,8 +150,11 @@ function tampilkanDetail(p, kondisiBarang) {
         ${p.tanggal_kembali_aktual ? info('Dikembalikan Pada', formatTanggalJam(p.tanggal_kembali_aktual)) : ''}
         ${info('Diajukan Pada', p.tanggal_diajukan ? formatTanggal(p.tanggal_diajukan) : '-')}
         ${info('Keperluan', esc(p.keperluan || '-'), true)}
+        <div class="info full"><small class="info-label">Lokasi Penggunaan</small>${lokasi}</div>
       </div>
     </div>`;
+
+    if (adaTitik) petaStatis(document.getElementById('petaDetail'), p.latitude, p.longitude, p.nama_lokasi || 'Lokasi penggunaan');
 
     // Foto utama: klik -> modal; gagal dimuat (proxy dan file statis) -> kembali ke ikon
     if (utama) {
