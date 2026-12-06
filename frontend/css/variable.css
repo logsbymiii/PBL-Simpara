@@ -27,4 +27,6 @@
     --notice-bg: rgba(255, 230, 0, 0.25);
     --radius: 10px;
     --sidebar-w: 220px;
+    /* Warna latar sidebar: ubah di sini saja (revisi: lebih soft dari #181389) */
+    --sidebar-bg: #3a3f8f;
 }

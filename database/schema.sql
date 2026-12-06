@@ -51,7 +51,7 @@ CREATE TABLE barang (
     stok_total  INT NOT NULL CHECK (stok_total >= 0),
     kondisi     VARCHAR(20) NOT NULL CHECK (kondisi IN ('Baik', 'Rusak')),
     foto_barang VARCHAR(255),                   -- nama file foto bawaan di frontend/assets/images/barang/
-    foto_data   BYTEA,                          -- foto unggahan admin (maks. 300 KB), didahulukan dari foto_barang
+    foto_data   BYTEA,                          -- foto unggahan admin (maks. 2 MB), didahulukan dari foto_barang
     foto_mime   VARCHAR(30),                    -- image/jpeg, image/png, atau image/webp
     CONSTRAINT chk_foto_upload CHECK (
         (foto_data IS NULL) = (foto_mime IS NULL)
@@ -451,7 +451,6 @@ BEGIN
     VALUES (p_id_pengajuan, p_id_admin, 'Menunggu', 'Ditolak', p_alasan);
 END;
 $$;
-
 -- Batalkan pengajuan oleh OKI pemiliknya (hanya saat masih Menunggu).
 CREATE OR REPLACE PROCEDURE sp_batal_pengajuan(
     p_id_pengajuan INT,

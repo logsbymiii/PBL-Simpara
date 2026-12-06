@@ -98,8 +98,10 @@ Urutan sumber di `GET /api/barang/{id}/foto`:
 Unggahan admin disimpan ke R2 sebagai `barang/<slug-nama>-<id>-<timestamp>.<ext>` dan `foto_barang` diganti ke nama
 itu. Kalau R2 tidak aktif atau gagal, foto disimpan ke kolom BYTEA (respons memberi tahu `penyimpanan: database`).
 Menghapus foto unggahan menghapus objek R2-nya (foto bawaan tidak pernah dihapus) dan mengembalikan `foto_barang`
-ke foto bawaan menurut nama barang (huruf kecil, spasi jadi `-`, `.jpg`). Form tambah/edit barang mengecilkan foto
-di browser dulu (sisi terpanjang 800 px, JPEG, di bawah 300 KB). Aset UI (logo, ikon) tetap di repo.
+ke foto bawaan menurut nama barang (huruf kecil, spasi jadi `-`, `.jpg`). Form tambah/edit barang mengecek foto
+yang dipilih: JPG/PNG/WebP, maks. 2 MB, lebar dan tinggi masing-masing 400–4000 px (dicek di browser dan di
+backend). Setelah lolos, foto dikecilkan di browser (sisi terpanjang ±1200 px, sisi terpendek tetap ≥ 400 px, JPEG).
+Aset UI (logo, ikon) tetap di repo.
 
 Foto bawaan dari repo diunggah ke R2 sekali dengan `php backend/tools/r2_unggah_bawaan.php` (membaca `R2_*` dari
 `backend/.env`). Tanda tangan SigV4 bisa diuji tanpa kredensial asli: `php backend/tests/sigv4_test.php`
@@ -111,7 +113,7 @@ dan versi URL foto dibentuk dari `foto_barang` + `foto_upload`. Katalog (peminja
 | Endpoint | Akses | Keterangan |
 |---|---|---|
 | `GET /api/barang/{id}/foto` | publik | proxy foto (BYTEA atau R2), Content-Type asli, Cache-Control 1 hari, ETag/304, 404 kalau tidak ada |
-| `POST /api/barang/{id}/foto` | admin | body = isi file gambar; jenis dicek dari isi file, maks. 300 KB; ke R2, cadangan BYTEA |
+| `POST /api/barang/{id}/foto` | admin | body = isi file gambar; jenis dicek dari isi file (JPG/PNG/WebP), maks. 2 MB, resolusi 400×400–4000×4000 px; ke R2, cadangan BYTEA |
 | `DELETE /api/barang/{id}/foto` | admin | hapus foto unggahan (R2 atau BYTEA), kembali ke foto bawaan |
 | `GET /api/barang/{id}/peminjaman` | login | peminjaman aktif/mendatang barang itu (status Disetujui/Dipinjam): nama OKI, tanggal, jumlah, status. Tanpa nama peminjam, NIM, no HP, atau PIN |
 

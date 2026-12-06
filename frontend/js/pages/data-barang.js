@@ -67,7 +67,12 @@ function tampilErrorModal(pesan, errors) {
 }
  
 // ---------- Foto barang (unggahan admin) ----------
-const FOTO_MAKS = 300 * 1024;   // sama dengan batas di BarangController
+// Ketentuan foto, sama dengan BarangController: maks. 2 MB, JPG/PNG/WebP,
+// lebar dan tinggi masing-masing 400-4000 px
+const FOTO_MAKS = 2 * 1024 * 1024;
+const FOTO_PX_MIN = 400;
+const FOTO_PX_MAKS = 4000;
+const FOTO_SISI_KIRIM = 1200;   // foto dikecilkan sampai sisi terpanjang ±1200 px sebelum dikirim
 const fotoFile = document.getElementById('fotoFile');
 const fotoPratinjau = document.getElementById('fotoPratinjau');
 const fotoInfo = document.getElementById('fotoInfo');
@@ -85,11 +90,16 @@ function tampilPratinjau(src, barang) {
     if (img) img.addEventListener('error', () => { fotoPratinjau.innerHTML = ikonBarang(barang); });
 }
 
-// Kecilkan foto di browser: sisi terpanjang maks. 800 px, JPEG kualitas 0.8
-// (diturunkan bertahap sampai di bawah 300 KB). PNG transparan diberi latar putih.
+// Cek ketentuan foto asli, lalu kecilkan di browser supaya katalog tetap ringan:
+// sisi terpanjang ±1200 px, tapi sisi terpendek tidak pernah di bawah 400 px (supaya tetap lolos
+// cek resolusi di server). JPEG kualitas 0.85, diturunkan bertahap kalau masih di atas 2 MB.
+// PNG transparan diberi latar putih.
 async function kecilkanFoto(file) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-        throw new Error('File harus berupa gambar JPEG, PNG, atau WebP');
+        throw new Error('Format foto harus JPG, PNG, atau WebP.');
+    }
+    if (file.size > FOTO_MAKS) {
+        throw new Error(`Ukuran foto maksimal 2 MB (file ini ${(file.size / 1024 / 1024).toFixed(1)} MB).`);
     }
     const url = URL.createObjectURL(file);
     try {
@@ -99,7 +109,19 @@ async function kecilkanFoto(file) {
             i.onerror = () => gagal(new Error('File gambar tidak bisa dibaca'));
             i.src = url;
         });
-        const skala = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+        const lebar = img.naturalWidth;
+        const tinggi = img.naturalHeight;
+        if (lebar < FOTO_PX_MIN || tinggi < FOTO_PX_MIN) {
+            throw new Error(`Resolusi foto minimal 400×400 px (foto ini ${lebar}×${tinggi} px).`);
+        }
+        if (lebar > FOTO_PX_MAKS || tinggi > FOTO_PX_MAKS) {
+            throw new Error(`Resolusi foto maksimal 4000×4000 px (foto ini ${lebar}×${tinggi} px).`);
+        }
+
+        const skala = Math.min(1, Math.max(
+            FOTO_SISI_KIRIM / Math.max(lebar, tinggi),   // target sisi terpanjang
+            FOTO_PX_MIN / Math.min(lebar, tinggi)         // jaga sisi terpendek >= 400 px
+        ));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.naturalWidth * skala);
         canvas.height = Math.round(img.naturalHeight * skala);
@@ -108,11 +130,11 @@ async function kecilkanFoto(file) {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        for (const kualitas of [0.8, 0.7, 0.6, 0.5]) {
+        for (const kualitas of [0.85, 0.75, 0.6, 0.5]) {
             const blob = await new Promise(ok => canvas.toBlob(ok, 'image/jpeg', kualitas));
             if (blob && blob.size <= FOTO_MAKS) return blob;
         }
-        throw new Error('Foto masih lebih dari 300 KB setelah dikecilkan. Coba foto lain.');
+        throw new Error('Foto masih lebih dari 2 MB setelah dikecilkan. Coba foto lain.');
     } finally {
         URL.revokeObjectURL(url);
     }
