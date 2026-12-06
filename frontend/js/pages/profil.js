@@ -8,10 +8,9 @@ function isi(id, nilai) {
     if (el) el.value = nilai || '-';
 }
 
-// Nama role untuk ditampilkan. Admin dibedakan lewat 'level' (admin / super_admin) dari server.
+// Nama role untuk ditampilkan: hanya Admin atau Peminjam (OKI)
 function namaRole(akun) {
-    if (akun.role !== 'admin') return 'Peminjam (OKI)';
-    return akun.level === 'super_admin' ? 'Super Admin' : 'Admin';
+    return akun.role === 'admin' ? 'Admin' : 'Peminjam (OKI)';
 }
 
 async function muat() {

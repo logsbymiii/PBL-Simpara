@@ -32,8 +32,6 @@ CREATE TABLE admin (
     email       VARCHAR(100),
     no_hp       VARCHAR(20),
     foto_profil VARCHAR(255),
-    role        VARCHAR(20) NOT NULL DEFAULT 'admin'
-                CHECK (role IN ('admin', 'super_admin')),
     status_akun VARCHAR(20) NOT NULL DEFAULT 'Aktif'
                 CHECK (status_akun IN ('Aktif', 'Nonaktif'))
 );

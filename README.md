@@ -78,6 +78,10 @@ Bisa juga lewat pgAdmin atau SQL Editor Neon: buka file, salin isinya, jalankan 
 Database yang sudah berjalan (mis. Neon) tidak perlu dibuat ulang: jalankan file di `database/migrations/`
 yang belum pernah dijalankan, urut sesuai tanggal di nama file.
 
+Peran admin hanya satu (revisi dosen: `super_admin` dihapus). Migrasi `2026-12-06_hapus_super_admin.sql`
+menghapus kolom `admin.role`. Jalankan **setelah** backend versi baru ter-deploy: backend lama masih membaca
+kolom itu saat login admin.
+
 ## Fitur dan endpoint penting
 
 **Foto barang (Cloudflare R2 lewat proxy backend).** Foto barang, baik bawaan maupun unggahan admin, disimpan di
