@@ -18,6 +18,7 @@ async function muat() {
 
         document.getElementById('statMenunggu').textContent = hitung('Menunggu Verifikasi');
         document.getElementById('statDipinjam').textContent = hitung('Dipinjam', 'Terlambat');
+        document.getElementById('jumlahPeta').textContent = hitung('Dipinjam', 'Terlambat');
         document.getElementById('statDikembalikan').textContent = hitung('Dikembalikan');
         document.getElementById('statDitolak').textContent = hitung('Ditolak');
 

@@ -57,6 +57,25 @@ function petaStatis(wadah, lat, lng, judul) {
     L.marker([lat, lng], { title: judul, keyboard: false }).addTo(peta);
 }
 
+// Blok "Lokasi Penggunaan" untuk halaman detail (peminjam dan admin). p = detail pengajuan dari API.
+// Data lama tanpa lokasi (null) -> "Lokasi belum diisi", tanpa peta. Pasang petanya dengan pasangPetaLokasi().
+const adaTitikLokasi = p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude);
+
+function htmlLokasi(p, idPeta = 'petaDetail') {
+    if (!adaTitikLokasi(p) && !p.nama_lokasi) return '<b class="lokasi-kosong">Lokasi belum diisi</b>';
+    return `<b>${esc(p.nama_lokasi || 'Titik di peta')}</b>
+        ${adaTitikLokasi(p) ? `<div class="peta peta-kecil" id="${idPeta}" aria-label="Peta lokasi penggunaan"></div>
+        <a class="link-peta" href="https://www.openstreetmap.org/?mlat=${p.latitude}&amp;mlon=${p.longitude}#map=17/${p.latitude}/${p.longitude}"
+           target="_blank" rel="noopener">Buka di OpenStreetMap <i class="bi bi-box-arrow-up-right"></i></a>` : ''}`;
+}
+
+// Dipanggil setelah htmlLokasi() masuk ke halaman
+function pasangPetaLokasi(p, idPeta = 'petaDetail') {
+    if (adaTitikLokasi(p)) {
+        petaStatis(document.getElementById(idPeta), p.latitude, p.longitude, p.nama_lokasi || 'Lokasi penggunaan');
+    }
+}
+
 // 6 desimal, sama dengan kolom NUMERIC(9,6) di database
 function bulatkan(latlng) {
     return { lat: Number(latlng.lat.toFixed(6)), lng: Number(latlng.lng.toFixed(6)) };
