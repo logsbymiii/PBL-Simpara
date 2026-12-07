@@ -4,6 +4,7 @@ function badge(status, jenis) {
     Tersedia: 'green', Aktif: 'green', Disetujui: 'green-tua',
     Menunggu: 'orange', 'Menunggu Verifikasi': 'orange',
     Dipinjam: 'blue',
+    Baik: 'kondisi-baik',   // kondisi barang; Rusak & Hilang tetap merah
     Dikembalikan: 'gray', Nonaktif: 'gray', Dibatalkan: 'gray',
     Ditolak: 'red', Habis: 'red', Rusak: 'red', Hilang: 'red', 'Tidak Tersedia': 'red',
   };

@@ -29,4 +29,7 @@
     --sidebar-w: 220px;
     /* Warna latar sidebar: ubah di sini saja (revisi: lebih soft dari #181389) */
     --sidebar-bg: #272390;
+    /* Kondisi barang "Baik": biru senada sidebar (latar biru muda, teks biru tua) */
+    --kondisi-baik-bg: #e3e2f6;
+    --kondisi-baik-text: #272390;
 }
