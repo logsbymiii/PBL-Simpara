@@ -125,6 +125,12 @@
     color: var(--blue);
 }
 
+/* Kondisi barang "Baik" (tabel Data Barang admin) */
+.badge.kondisi-baik {
+    background: var(--kondisi-baik-bg);
+    color: var(--kondisi-baik-text);
+}
+
 .badge.gray {
     background: var(--status-dikembalikan);
     color: var(--blue);
@@ -479,7 +485,8 @@ td {
 }
 
 .kondisi.baik {
-    background: var(--green);
+    background: var(--kondisi-baik-bg);
+    color: var(--kondisi-baik-text);
 }
 
 .kondisi.rusak {
