@@ -56,7 +56,9 @@ $router->put('/api/barang/{id}',      [BarangController::class, 'update']);
 $router->delete('/api/barang/{id}',   [BarangController::class, 'destroy']);
 
 // Agenda HMTI (publik: tanggal yang dikunci untuk acara internal)
-$router->get('/api/agenda', [AgendaController::class, 'index']);
+$router->get('/api/agenda',         [AgendaController::class, 'index']);
+$router->post('/api/agenda',        [AgendaController::class, 'store']);   // admin
+$router->delete('/api/agenda/{id}', [AgendaController::class, 'destroy']); // admin
 
 // Pengajuan
 $router->post('/api/pengajuan',     [PengajuanController::class, 'store']);

@@ -1,0 +1,135 @@
+/* Revisi 3: pemilih tanggal form pengajuan (flatpickr bertema biru SIMPARA),
+   penanda tanggal agenda HMTI, panel "Tanggal terkunci", dan peringatan rentang. */
+
+/* Input tampilan flatpickr (readonly) tetap terlihat seperti input lain dan bisa diklik */
+.form-group input.flatpickr-input[readonly] {
+    cursor: pointer;
+    background-color: var(--input);
+}
+
+/* ===== Kalender flatpickr ===== */
+.flatpickr-calendar {
+    font-family: inherit;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(24, 19, 137, .18);
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.flatpickr-months .flatpickr-prev-month svg,
+.flatpickr-months .flatpickr-next-month svg {
+    fill: var(--blue);
+}
+
+span.flatpickr-weekday {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.flatpickr-day.today {
+    border-color: var(--blue);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover,
+.flatpickr-day.selected:focus {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+.flatpickr-day:hover:not(.flatpickr-disabled),
+.flatpickr-day:focus:not(.flatpickr-disabled) {
+    background: var(--input);
+    border-color: var(--input);
+}
+
+/* Tanggal agenda HMTI: merah muda, dicoret, tidak bisa dipilih */
+.flatpickr-day.hari-agenda,
+.flatpickr-day.hari-agenda.flatpickr-disabled,
+.flatpickr-day.hari-agenda.flatpickr-disabled:hover {
+    background: #ffe3e3;
+    border-color: #ffe3e3;
+    color: var(--danger);
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.flatpickr-time input:hover,
+.flatpickr-time input:focus,
+.flatpickr-time .flatpickr-am-pm:hover {
+    background: var(--input);
+}
+
+/* ===== Panel tanggal terkunci & peringatan ===== */
+.info-terkunci {
+    background: #fff5f5;
+    border: 1px solid #ffd6d6;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.info-terkunci b {
+    display: block;
+    color: var(--danger);
+    margin-bottom: 2px;
+}
+
+.info-terkunci > span {
+    color: var(--muted);
+}
+
+.info-terkunci ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.info-terkunci li {
+    margin: 2px 0;
+}
+
+.info-terkunci .tgl-kunci {
+    font-weight: 700;
+    color: var(--danger);
+    white-space: nowrap;
+}
+
+.peringatan-tanggal {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    background: #fdecea;
+    color: #b3261e;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.peringatan-tanggal[hidden],
+.info-terkunci[hidden] {
+    display: none;
+}
+
+.peringatan-tanggal .bi {
+    margin-top: 2px;
+}
+
+/* HP: kalender selebar layar supaya mudah disentuh */
+@media (max-width: 480px) {
+    .flatpickr-calendar.open {
+        max-width: calc(100vw - 24px);
+    }
+
+    .info-terkunci .tgl-kunci {
+        white-space: normal;
+    }
+}

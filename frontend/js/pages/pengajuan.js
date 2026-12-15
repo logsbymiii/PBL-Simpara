@@ -26,6 +26,26 @@ let nomorPermintaan = 0;
 
 const cariBarang = id => tersedia.find(b => String(b.id_barang) === String(id));
 
+// Foto barang untuk dropdown "Pilih Barang". /api/barang/tersedia tidak mengirim kolom foto,
+// jadi diambil sekali dari katalog publik GET /api/barang (foto_barang, foto_upload) lalu digabung per id.
+// Gagal dimuat = tanpa foto (dropdown tetap jalan). Tidak ada ikon pengganti.
+const fotoSiap = apiGet('/api/barang')
+    .then(data => Object.fromEntries((data || []).map(b => [b.id_barang, { foto_barang: b.foto_barang, foto_upload: b.foto_upload }])))
+    .catch(() => ({}));
+
+// <img> 40px kalau barang punya foto (proxy /api/barang/{id}/foto -> file statis), selain itu kosong
+function fotoPicker(b) {
+    return fotoBarang(b)
+        ? `<img class="picker-foto" ${atributFoto(b)} alt="${esc(b.nama_barang)}" loading="lazy">`
+        : '';
+}
+
+// Proxy dan file statis sama-sama gagal: buang gambarnya, jangan ganti ikon.
+// (Kegagalan pertama sudah ditangani pendengar di dummy.js yang mencoba file statis.)
+document.addEventListener('error', e => {
+    if (e.target instanceof HTMLImageElement && e.target.classList.contains('picker-foto')) e.target.remove();
+}, true);
+
 // Tampilkan pesan error dari server (pesan utama + detail per kolom kalau ada)
 function tampilError(pesan, errors) {
     const detail = errors && typeof errors === 'object'
@@ -56,7 +76,7 @@ function segarkanPicker(row) {
     const label = row.querySelector('.picker-label');
     const b = cariBarang(select.value);
     label.innerHTML = b
-        ? `${thumbBarang(b)}<span>${esc(b.nama_barang)} <small>(stok ${b.stok_tersedia})</small></span>`
+        ? `${fotoPicker(b)}<span>${esc(b.nama_barang)} <small>${b.nama_kategori ? esc(b.nama_kategori) + ' · ' : ''}stok ${b.stok_tersedia}</small></span>`
         : '<span class="picker-placeholder">Pilih barang</span>';
 }
 
@@ -78,7 +98,7 @@ function bukaPicker(row) {
             const b = cariBarang(o.value);
             return `
         <button type="button" class="picker-opsi${o.value === select.value ? ' dipilih' : ''}" data-nilai="${o.value}"${o.disabled ? ' disabled' : ''}>
-          ${thumbBarang(b)}
+          ${fotoPicker(b)}
           <span class="picker-nama">${esc(b.nama_barang)}<small>${esc(b.nama_kategori || '')}</small></span>
           <span class="picker-stok">${o.disabled ? 'Sudah dipilih' : `stok ${b.stok_tersedia}`}</span>
         </button>`;
@@ -180,9 +200,9 @@ async function muatBarang() {
     info.textContent = 'Memuat barang yang tersedia...';
     try {
         // Format 'YYYY-MM-DDTHH:mm' dari datetime-local diterima server apa adanya
-        const data = await apiGet('/api/barang/tersedia', { mulai, selesai });
+        const [data, foto] = await Promise.all([apiGet('/api/barang/tersedia', { mulai, selesai }), fotoSiap]);
         if (nomor !== nomorPermintaan) return;
-        tersedia = data;
+        tersedia = data.map(b => ({ ...b, ...(foto[b.id_barang] || {}) }));
         info.textContent = data.length ? '' : 'Tidak ada barang yang tersedia pada waktu itu.';
     } catch (e) {
         if (nomor !== nomorPermintaan) return;
