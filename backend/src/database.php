@@ -20,16 +20,18 @@ function db(): PDO
         $dsn .= ';sslmode=' . $ssl;
     }
 
+    // Hanya untuk libpq lama (tanpa SNI), mis. PHP di Laragon (libpq 11). Neon butuh endpoint ID
+    // di DSN SEBELUM koneksi dibuat. Kosongkan di server (libpq baru), blok ini dilewati.
+    $endpoint = env('DB_ENDPOINT', '');
+    if ($endpoint !== '') {
+        $dsn .= ";options='endpoint=" . $endpoint . "'";
+    }
+
     $pdo = new PDO($dsn, env('DB_USER', ''), env('DB_PASS', ''), [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,   // error SQL jadi exception
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,         // hasil berupa array asosiatif
         PDO::ATTR_EMULATE_PREPARES   => false,                    // prepared statement asli
     ]);
-        // Hanya untuk libpq lama (tanpa SNI), mis. PHP di Laragon. Kosongkan kalau tidak perlu.
-    $endpoint = env('DB_ENDPOINT', '');
-    if ($endpoint !== '') {
-        $dsn .= ";options='endpoint=" . $endpoint . "'";
-    }
 
     return $pdo;
 }
