@@ -13,6 +13,10 @@
     <link rel="stylesheet" href="../../css/base.css">
     <link rel="stylesheet" href="../../css/layout.css">
     <link rel="stylesheet" href="../../css/components.css">
+    <!-- Pemilih tanggal (revisi 3): flatpickr 4.6.13, versi dikunci + SRI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css"
+        integrity="sha384-RkASv+6KfBMW9eknReJIJ6b3UnjKOKC5bOUaNgIY778NFbQ8MtWq9Lr/khUgqtTt" crossorigin="anonymous">
+    <link rel="stylesheet" href="../../css/pages/pengajuan-tanggal.css">
 </head>
 
 <body>
@@ -50,6 +54,8 @@
                                 <input type="datetime-local" id="tglKembali" required>
                             </div>
                         </div>
+                        <div class="info-terkunci" id="panelTerkunci" hidden></div>
+                        <div class="peringatan-tanggal" id="peringatanTanggal" role="alert" hidden></div>
                         <div class="form-group">
                             <div class="barang-row barang-head"><label>Pilih Barang *</label><label>Jumlah *</label>
                             </div>
@@ -105,6 +111,10 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
     <script src="../../js/utils/peta.js"></script>
     <script src="../../js/pages/pengajuan.js"></script>
+    <!-- Kalau CDN gagal, input tetap datetime-local bawaan; panel & peringatan tetap jalan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"
+        integrity="sha384-5JqMv4L/Xa0hfvtF06qboNdhvuYXUku9ZrhZh3bSk8VXF0A/RuSLHpLsSV9Zqhl6" crossorigin="anonymous"></script>
+    <script src="../../js/pages/pengajuan-tanggal.js"></script>
 </body>
 
 </html>
