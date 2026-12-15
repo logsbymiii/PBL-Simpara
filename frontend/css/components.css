@@ -311,6 +311,11 @@ td {
     margin-bottom: 10px;
 }
 
+/* Kotak Jumlah setinggi tombol Pilih Barang (tombol lebih tinggi karena ruang foto 40px) */
+.barang-row .jumlah {
+    align-self: stretch;
+}
+
 .barang-head {
     margin-bottom: 5px;
 }
