@@ -34,7 +34,9 @@
                         <span class="menunggu">Menunggu</span>
                         <span class="dipinjam">Dipinjam</span>
                         <span class="dikembalikan">Dikembalikan</span>
+                        <span class="agenda">Agenda HMTI</span>
                     </div>
+                    <button type="button" class="btn btn-blue" id="btnTambahAgenda"><i class="bi bi-plus-lg"></i> Tambah Agenda HMTI</button>
                 </div>
 
                 <p class="sub" id="infoKalender"></p>
@@ -42,8 +44,40 @@
                 <div class="cal-card">
                     <div class="cal-grid" id="kalender"></div>
                 </div>
+
+                <div class="card agenda-daftar">
+                    <h3>Agenda HMTI Mendatang</h3>
+                    <p class="hint">Tanggal agenda terkunci untuk semua barang: peminjam tidak bisa mengajukan di tanggal itu.</p>
+                    <div id="daftarAgenda"></div>
+                </div>
             </main>
         </div>
+    </div>
+
+    <div class="modal" id="modalAgenda">
+        <form class="modal-box" id="formAgenda" novalidate>
+            <h3>Tambah Agenda HMTI</h3>
+            <div class="form-group"><label for="agendaNama">Judul Agenda *</label>
+                <input type="text" id="agendaNama" maxlength="150" placeholder="Misalnya: Rapat Kerja HMTI" required>
+            </div>
+            <div class="row-2">
+                <div class="form-group"><label for="agendaMulai">Tanggal Mulai *</label>
+                    <input type="date" id="agendaMulai" required>
+                </div>
+                <div class="form-group"><label for="agendaSelesai">Tanggal Selesai *</label>
+                    <input type="date" id="agendaSelesai" required>
+                </div>
+            </div>
+            <div class="form-group"><label for="agendaKet">Keterangan</label>
+                <textarea id="agendaKet" maxlength="255" placeholder="Opsional"></textarea>
+            </div>
+            <p class="hint">Selama tanggal ini, semua barang tidak bisa diajukan untuk dipinjam.</p>
+            <p class="error-form" id="errorAgenda" hidden></p>
+            <div class="actions">
+                <button type="button" class="btn btn-gray" id="btnBatalAgenda">Batal</button>
+                <button type="submit" class="btn btn-blue" id="btnSimpanAgenda">Simpan Agenda</button>
+            </div>
+        </form>
     </div>
 
     <script src="../../js/components/ui.js"></script>
