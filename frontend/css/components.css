@@ -1280,8 +1280,19 @@ tbody tr:hover { background: var(--input); }
 .picker-label { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .picker-label small { font-weight: 500; color: var(--muted); }
 .picker-placeholder { color: var(--muted); font-weight: 500; padding: 7px 0; }
+/* Tinggi tombol tetap sama, dengan atau tanpa foto (foto 40px) */
+.picker-label { min-height: 40px; }
 
-.picker .thumb-barang { width: 46px; }
+/* Foto kecil barang di dropdown & label terpilih; tanpa foto = tidak ada elemen (teks rata kiri) */
+.picker-foto {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #e5e5f5;
+}
 
 .picker-panel {
     display: none;
