@@ -129,3 +129,13 @@ dan versi URL foto dibentuk dari `foto_barang` + `foto_upload`. Katalog (peminja
 - PIN pembatalan pengajuan: 3 kali salah, lalu terkunci 5 menit (`BATAS_PIN_SALAH`, `LAMA_KUNCI_PIN` di
   `backend/src/session.php`). Respons PIN salah berisi sisa kesempatan; respons 429 berisi `errors.retry_after`
   (detik) dan header `Retry-After`, dipakai modal PIN untuk countdown. Hitungan direset setelah PIN benar.
+
+## Akun Uji
+
+| Peran | Login | Password |
+|-------|-------|----------|
+| OKI (peminjam) | Nama OKI: UKM PP | Demo12345 |
+| Admin HMTI | Username: admin | Demo12345 |
+
+Aplikasi: https://pbl-simpara-frontend.vercel.app
+Akun ini khusus untuk pengujian.
